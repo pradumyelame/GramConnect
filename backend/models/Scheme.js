@@ -5,7 +5,7 @@ const schemeSchema = new mongoose.Schema({
   description: String,
   requiredDocuments: [String],
   applyLink: String,
-  category: { type: String, enum: ['Central', 'State'], default: 'Central' },
+  category: { type: String, default: 'Central' },
   eligibilityCriteria: {
     age: Number,        // minimum age
     income: Number,     // max income allowed

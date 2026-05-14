@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Award, Users, Home, Heart, Banknote, ArrowRight, ExternalLink } from 'lucide-react';
 import './Schemes.css';
+import BackButton from '../Common/BackButton';
+import { useLanguage } from '../../context/LanguageContext';
 
 const iconMap = {
   Agriculture: Banknote,
@@ -47,49 +49,17 @@ const staticSchemes = [
     colorClass: "scheme-orange",
     documents: ["Income Certificate", "Aadhaar Card", "Property Documents"],
     link: "https://pmaymis.gov.in/"
-  },
-  {
-    icon: Heart,
-    title: "Ayushman Bharat",
-    description: "Health insurance scheme for poor families",
-    benefit: "₹5 Lakh health cover",
-    eligibility: "Families listed in SECC database",
-    status: "Active",
-    colorClass: "scheme-red",
-    documents: ["Ration Card", "Aadhaar Card", "SECC Certificate"],
-    link: "https://pmjay.gov.in/"
-  },
-  {
-    icon: Users,
-    title: "Old Age Pension",
-    description: "Monthly pension for senior citizens",
-    benefit: "₹1,000 per month",
-    eligibility: "Citizens above 60 years with low income",
-    status: "Active",
-    colorClass: "scheme-purple",
-    documents: ["Age Proof", "Income Certificate", "Bank Account"],
-    link: "https://nsap.nic.in/"
-  },
-  {
-    icon: Award,
-    title: "Beti Bachao Beti Padhao",
-    description: "Girl child welfare and education scheme",
-    benefit: "Educational support & awareness",
-    eligibility: "Girl children and their families",
-    status: "Active",
-    colorClass: "scheme-pink",
-    documents: ["Birth Certificate", "School Enrollment", "Aadhaar Card"],
-    link: "https://wcd.nic.in/bbbp-scheme"
   }
 ];
 
 const Schemes = () => {
   const [schemes, setSchemes] = useState([]);
+  const { t } = useLanguage();
 
   useEffect(() => {
     const fetchSchemes = async () => {
       try {
-        const res = await axios.get('https://gramconnect.onrender.com/api/schemes');
+        const res = await axios.get('http://localhost:5000/api/schemes');
         const backendSchemes = res.data.map((scheme) => ({
           icon: iconMap[scheme.category] || Award,
           title: scheme.name,
@@ -112,14 +82,13 @@ const Schemes = () => {
   }, []);
 
   return (
-    <div className="schemes-container">
+    <div className="schemes-page">
+      <BackButton />
+      
       <section className="hero-section">
         <div className="hero-content">
-          <h1 className="hero-title">Government Schemes</h1>
-          <p className="hero-description">
-            Access various central and state government welfare schemes designed 
-            to support rural communities and improve quality of life
-          </p>
+          <h1 className="hero-title">{t('govtSchemes')}</h1>
+          <p className="hero-description">{t('schemesDesc')}</p>
         </div>
       </section>
 
@@ -144,17 +113,17 @@ const Schemes = () => {
               <div className="scheme-content">
                 <div className="scheme-details">
                   <div className="scheme-benefit">
-                    <h4 className="detail-label">Benefit</h4>
+                    <h4 className="detail-label">{t('benefit') || 'Benefit'}</h4>
                     <p className={`benefit-amount ${scheme.colorClass}-text`}>
                       {scheme.benefit}
                     </p>
                   </div>
                   <div className="scheme-eligibility">
-                    <h4 className="detail-label">Eligibility</h4>
+                    <h4 className="detail-label">{t('eligibility') || 'Eligibility'}</h4>
                     <p className="eligibility-text">{scheme.eligibility}</p>
                   </div>
                   <div className="scheme-documents">
-                    <h4 className="detail-label">Required Documents</h4>
+                    <h4 className="detail-label">{t('reqDocs') || 'Required Documents'}</h4>
                     <ul className="documents-list">
                       {scheme.documents.map((doc, idx) => (
                         <li key={idx} className="document-item">
@@ -171,12 +140,9 @@ const Schemes = () => {
                       rel="noopener noreferrer"
                       className={`apply-button ${scheme.colorClass}-button`}
                     >
-                      Apply Now
+                      {t('applyNow') || 'Apply Now'}
                       <ArrowRight className="button-arrow" />
                     </a>
-                    <button className="details-button">
-                      <ExternalLink className="details-icon" />
-                    </button>
                   </div>
                 </div>
               </div>

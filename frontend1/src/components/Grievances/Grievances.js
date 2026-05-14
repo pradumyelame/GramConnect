@@ -8,8 +8,11 @@ import {
   AlertTriangle
 } from 'lucide-react';
 import './Grievances.css';
+import BackButton from '../Common/BackButton';
+import { useLanguage } from '../../context/LanguageContext';
 
 const Grievances = () => {
+  const { t } = useLanguage();
   const [grievances, setGrievances] = useState([]);
   const [selectedGrievance, setSelectedGrievance] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -60,7 +63,7 @@ const Grievances = () => {
     setSelectedGrievance(null);
 
     try {
-      const response = await fetch(`https://gramconnect.onrender.com/api/grievances/user?phone=${encodeURIComponent(phone)}`);
+      const response = await fetch(`http://localhost:5000/api/grievances/user?phone=${encodeURIComponent(phone)}`);
       if (!response.ok) throw new Error('Failed to fetch grievances');
       const data = await response.json();
       setGrievances(data || []);
@@ -78,7 +81,7 @@ const Grievances = () => {
     setError(null);
 
     try {
-      const response = await fetch('https://gramconnect.onrender.com/api/grievances', {
+      const response = await fetch('http://localhost:5000/api/grievances', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData)
@@ -112,11 +115,13 @@ const Grievances = () => {
   };
 
   return (
-    <div className="grievances-container">
+    <div className="grievances-page">
+      <BackButton />
+      
       <section className="hero-section">
         <div className="hero-content">
-          <h1 className="hero-title">Grievance Portal</h1>
-          <p className="hero-subtitle">Submit your complaints and track their resolution status</p>
+          <h1 className="hero-title">{t('grievPortal')}</h1>
+          <p className="hero-subtitle">{t('grievPortalDesc')}</p>
         </div>
       </section>
 
@@ -128,15 +133,15 @@ const Grievances = () => {
               <div className="card-header">
                 <h2 className="card-title">
                   <MessageSquare className="icon message-icon" />
-                  Submit a Grievance
+                  {t('submitGrievance') || 'Submit a Grievance'}
                 </h2>
-                <p className="card-description">Fill out the form below to submit your complaint</p>
+                <p className="card-description">{t('fillGrievForm') || 'Fill out the form below to submit your complaint'}</p>
               </div>
               <div className="card-content">
                 <form onSubmit={handleSubmit} className="grievance-form">
                   <div className="form-row">
                     <div className="form-group">
-                      <label htmlFor="name">Full Name *</label>
+                      <label htmlFor="name">{t('fullName') || 'Full Name'} *</label>
                       <input
                         id="name"
                         type="text"
@@ -147,7 +152,7 @@ const Grievances = () => {
                       />
                     </div>
                     <div className="form-group">
-                      <label htmlFor="phone">Phone Number *</label>
+                      <label htmlFor="phone">{t('phone') || 'Phone Number'} *</label>
                       <input
                         id="phone"
                         type="tel"
@@ -161,7 +166,7 @@ const Grievances = () => {
 
                   <div className="form-row">
                     <div className="form-group">
-                      <label htmlFor="email">Email Address</label>
+                      <label htmlFor="email">{t('email') || 'Email Address'}</label>
                       <input
                         id="email"
                         type="email"
@@ -171,7 +176,7 @@ const Grievances = () => {
                       />
                     </div>
                     <div className="form-group">
-                      <label htmlFor="address">Address *</label>
+                      <label htmlFor="address">{t('address') || 'Address'} *</label>
                       <input
                         id="address"
                         type="text"
@@ -185,7 +190,7 @@ const Grievances = () => {
 
                   <div className="form-row">
                     <div className="form-group">
-                      <label htmlFor="category">Category *</label>
+                      <label htmlFor="category">{t('category') || 'Category'} *</label>
                       <select
                         id="category"
                         value={formData.category}
@@ -193,14 +198,14 @@ const Grievances = () => {
                         required
                         className="form-select"
                       >
-                        <option value="">Select Category</option>
+                        <option value="">{t('selectCategory') || 'Select Category'}</option>
                         {categories.map((cat) => (
                           <option key={cat} value={cat}>{cat}</option>
                         ))}
                       </select>
                     </div>
                     <div className="form-group">
-                      <label htmlFor="priority">Priority *</label>
+                      <label htmlFor="priority">{t('priority') || 'Priority'} *</label>
                       <select
                         id="priority"
                         value={formData.priority}
@@ -208,15 +213,15 @@ const Grievances = () => {
                         required
                         className="form-select"
                       >
-                        <option value="low">Low</option>
-                        <option value="medium">Medium</option>
-                        <option value="high">High</option>
+                        <option value="low">{t('low') || 'Low'}</option>
+                        <option value="medium">{t('medium') || 'Medium'}</option>
+                        <option value="high">{t('high') || 'High'}</option>
                       </select>
                     </div>
                   </div>
 
                   <div className="form-group">
-                    <label htmlFor="description">Description *</label>
+                    <label htmlFor="description">{t('description') || 'Description'} *</label>
                     <textarea
                       id="description"
                       value={formData.description}
@@ -228,7 +233,7 @@ const Grievances = () => {
                   </div>
 
                   <button type="submit" disabled={isSubmitting} className="btn btn-primary">
-                    {isSubmitting ? 'Submitting...' : <>Submit <Send className="btn-icon" /></>}
+                    {isSubmitting ? (t('submitting') || 'Submitting...') : <>{t('submit') || 'Submit'} <Send className="btn-icon" /></>}
                   </button>
 
                   {error && <p className="error-message">{error}</p>}
@@ -243,9 +248,9 @@ const Grievances = () => {
               <div className="card-header">
                 <h2 className="card-title">
                   <Eye className="icon eye-icon" />
-                  Track Your Grievances
+                  {t('trackGrievance') || 'Track Your Grievances'}
                 </h2>
-                <p className="card-description">Enter your phone number to view your submitted grievances</p>
+                <p className="card-description">{t('enterPhoneToTrack') || 'Enter your phone number to view your submitted grievances'}</p>
               </div>
               <div className="card-content">
                 <form
@@ -258,7 +263,7 @@ const Grievances = () => {
                   <div className="track-input-row">
                     <input
                       type="tel"
-                      placeholder="Enter phone number"
+                      placeholder={t('enterPhone') || 'Enter phone number'}
                       value={phoneToTrack}
                       onChange={(e) => setPhoneToTrack(e.target.value)}
                       required
@@ -269,7 +274,7 @@ const Grievances = () => {
                       disabled={!phoneToTrack || loadingGrievances}
                       className="btn btn-secondary"
                     >
-                      {loadingGrievances ? 'Loading...' : 'Track'}
+                      {loadingGrievances ? (t('loading') || 'Loading...') : (t('track') || 'Track')}
                     </button>
                   </div>
                 </form>
@@ -277,7 +282,7 @@ const Grievances = () => {
                 {error && <p className="error-message">{error}</p>}
 
                 {!loadingGrievances && grievances.length === 0 && phoneToTrack && !error && (
-                  <p>No grievances found for this phone number.</p>
+                  <p>{t('noGrievancesFound') || 'No grievances found for this phone number.'}</p>
                 )}
 
                 <ul className="grievance-list">
@@ -306,7 +311,7 @@ const Grievances = () => {
             {selectedGrievance && (
               <div className="details-card">
                 <div className="details-header">
-                  <h3>{selectedGrievance.category} Grievance Details</h3>
+                  <h3>{selectedGrievance.category} {t('grievanceDetails') || 'Grievance Details'}</h3>
                   <button
                     className="close-btn"
                     onClick={() => setSelectedGrievance(null)}
@@ -316,14 +321,12 @@ const Grievances = () => {
                   </button>
                 </div>
                 <div className="details-content">
-                  <p><strong>Status:</strong> {selectedGrievance.status}</p>
-                  <p><strong>Priority:</strong> {selectedGrievance.priority}</p>
-                  <p><strong>Description:</strong> {selectedGrievance.description}</p>
-                  <p><strong>Submitted At:</strong> {new Date(selectedGrievance.createdAt || Date.now()).toLocaleString()}</p>
-                  <p><strong>Submitted By:</strong> {selectedGrievance.name}</p>
-                  <p><strong>Contact:</strong> {selectedGrievance.phone}</p>
-                  <p><strong>Email:</strong> {selectedGrievance.email || 'N/A'}</p>
-                  <p><strong>Address:</strong> {selectedGrievance.address}</p>
+                  <p><strong>{t('status') || 'Status'}:</strong> {selectedGrievance.status}</p>
+                  <p><strong>{t('priority') || 'Priority'}:</strong> {selectedGrievance.priority}</p>
+                  <p><strong>{t('description') || 'Description'}:</strong> {selectedGrievance.description}</p>
+                  <p><strong>{t('submittedAt') || 'Submitted At'}:</strong> {new Date(selectedGrievance.createdAt || Date.now()).toLocaleString()}</p>
+                  <p><strong>{t('submittedBy') || 'Submitted By'}:</strong> {selectedGrievance.name}</p>
+                  <p><strong>{t('contact') || 'Contact'}:</strong> {selectedGrievance.phone}</p>
                 </div>
               </div>
             )}

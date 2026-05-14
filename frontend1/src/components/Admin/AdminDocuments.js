@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, CheckCircle, AlertCircle } from "lucide-react";
+import "./AdminDocuments.css";
 
 const AdminDocuments = () => {
   const [applications, setApplications] = useState([]);
@@ -8,12 +11,20 @@ const AdminDocuments = () => {
   const [selectedApp, setSelectedApp] = useState(null);
   const [reviewAction, setReviewAction] = useState(""); // "approve" or "reject"
   const [reviewComments, setReviewComments] = useState("");
+  const [notification, setNotification] = useState({ show: false, message: '', type: 'success' });
+
+  const showToast = (message, type = 'success') => {
+    setNotification({ show: true, message, type });
+    setTimeout(() => {
+      setNotification({ show: false, message: '', type: 'success' });
+    }, 4000);
+  };
 
   const fetchApplications = async () => {
     setLoading(true);
     const token = localStorage.getItem("token");
     try {
-      const res = await fetch("https://gramconnect.onrender.com/api/certificates/all", {
+      const res = await fetch("http://localhost:5000/api/certificates/all", {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -54,7 +65,7 @@ const AdminDocuments = () => {
 
     try {
       const res = await fetch(
-        `https://gramconnect.onrender.com/api/certificates/${reviewAction}/${selectedApp._id}`,
+        `http://localhost:5000/api/certificates/${reviewAction}/${selectedApp._id}`,
         {
           method: "PATCH",
           headers: {
@@ -73,22 +84,56 @@ const AdminDocuments = () => {
             ? prev.filter((app) => app._id !== selectedApp._id)
             : prev.map((app) =>
                 app._id === selectedApp._id
-                  ? { ...app, status: "Approved" }
+                  ? { ...app, status: "Approved", pdfPath: data.pdfPath }
                   : app
               )
         );
         closeModal();
+        showToast(data.message || "Action completed successfully!", "success");
       } else {
-        setMessage(data.message || "Action failed");
+        showToast(data.message || "Action failed", "error");
       }
     } catch {
-      setMessage("Server error, please try again.");
+      showToast("Server error, please try again.", "error");
     }
+  };
+
+  const handleShow = (app) => {
+    if (app.pdfPath) {
+      window.open(`http://localhost:5000${app.pdfPath}`, "_blank");
+    } else {
+      // Fallback to API which redirects
+      const token = localStorage.getItem("token");
+      window.open(`http://localhost:5000/api/certificates/pdf/${app._id}`);
+    }
+  };
+
+  const handleDownload = async (app) => {
+    const url = app.pdfPath
+      ? `http://localhost:5000${app.pdfPath}`
+      : `http://localhost:5000/api/certificates/pdf/${app._id}`;
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `certificate_${app._id}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (
     <div className="admin-documents">
-      <header className="header-section">
+      {notification.show && (
+        <div className={`toast-notification ${notification.type}`}>
+          {notification.type === 'success' ? <CheckCircle size={20} /> : <AlertCircle size={20} />}
+          {notification.message}
+        </div>
+      )}
+      <header className="header-section" style={{ position: 'relative' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-start', marginBottom: '15px' }}>
+          <Link to="/admin/admindashboard" className="back-link" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#333', textDecoration: 'none', fontWeight: 'bold', fontSize: '1.1rem' }}>
+            <ArrowLeft size={20} /> Back to Dashboard
+          </Link>
+        </div>
         <h1 className="page-title">Certificate Applications</h1>
         {message && <p className="message">{message}</p>}
       </header>
@@ -118,17 +163,15 @@ const AdminDocuments = () => {
               ) : (
                 applications.map((app) => (
                   <tr key={app._id}>
-                    <td>{app.applicant?.fullName || "Unknown"}</td>
+                    <td><strong>{app.applicant?.fullName || "Unknown"}</strong></td>
                     <td>{app.certificateType}</td>
                     <td>
-                      <ul className="details-list">
-                        {app.details &&
-                          Object.entries(app.details).map(([k, v]) => (
-                            <li key={k}>
-                              <strong>{k}:</strong> {String(v)}
-                            </li>
-                          ))}
-                      </ul>
+                      <button 
+                        className="btn view-data-btn" 
+                        onClick={() => openReviewModal(app, "view")}
+                      >
+                        View Form Data
+                      </button>
                     </td>
                     <td>
                       <span
@@ -157,7 +200,10 @@ const AdminDocuments = () => {
                           </button>
                         </div>
                       ) : (
-                        <em className="reviewed-text">Reviewed</em>
+                        <div className="action-buttons">
+                          <button className="btn approve-btn" onClick={() => handleShow(app)}>Show</button>
+                          <button className="btn reject-btn" onClick={() => handleDownload(app)}>Download</button>
+                        </div>
                       )}
                     </td>
                   </tr>
@@ -180,36 +226,51 @@ const AdminDocuments = () => {
           >
             <header className="modal-header">
               <h2 id="modal-title" className="modal-title">
-                {reviewAction === "approve"
-                  ? "Approve Application"
-                  : "Reject Application"}
+                {reviewAction === "view" ? "Application Details" :
+                 reviewAction === "approve" ? "Approve Application" : "Reject Application"}
               </h2>
-              <p className="modal-description">
-                {reviewAction === "approve"
-                  ? "Please add comments for approval (optional):"
-                  : "Please provide reason for rejection:"}
-              </p>
+              {reviewAction !== "view" && (
+                <p className="modal-description">
+                  {reviewAction === "approve"
+                    ? "Please add comments for approval (optional):"
+                    : "Please provide reason for rejection:"}
+                </p>
+              )}
             </header>
             <main className="modal-content">
-              <textarea
-                className="review-textarea"
-                value={reviewComments}
-                onChange={(e) => setReviewComments(e.target.value)}
-                rows="5"
-                placeholder="Write your comments here..."
-                autoFocus
-              />
+              {reviewAction === "view" ? (
+                <div style={{ maxHeight: '400px', overflowY: 'auto', padding: '10px', backgroundColor: '#f9fafb', borderRadius: '8px', border: '1px solid #e5e7eb' }}>
+                  <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                    {selectedApp?.details && Object.entries(selectedApp.details).map(([k, v]) => (
+                      <li key={k} style={{ marginBottom: '10px', wordBreak: 'break-word', borderBottom: '1px solid #e5e7eb', paddingBottom: '8px' }}>
+                        <strong style={{ color: '#374151', textTransform: 'capitalize' }}>{k.replace(/([A-Z])/g, ' $1').trim()}:</strong> <span style={{ color: '#4b5563' }}>{String(v)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <textarea
+                  className="review-textarea"
+                  value={reviewComments}
+                  onChange={(e) => setReviewComments(e.target.value)}
+                  rows="5"
+                  placeholder="Write your comments here..."
+                  autoFocus
+                />
+              )}
             </main>
             <footer className="modal-footer">
               <button className="close-btn" onClick={closeModal}>
-                Cancel
+                {reviewAction === "view" ? "Close" : "Cancel"}
               </button>
-              <button
-                className={`btn submit-btn ${reviewAction}-btn`}
-                onClick={handleReviewSubmit}
-              >
-                {reviewAction === "approve" ? "Approve" : "Reject"}
-              </button>
+              {reviewAction !== "view" && (
+                <button
+                  className={`btn submit-btn ${reviewAction}-btn`}
+                  onClick={handleReviewSubmit}
+                >
+                  {reviewAction === "approve" ? "Approve" : "Reject"}
+                </button>
+              )}
             </footer>
           </div>
         </div>

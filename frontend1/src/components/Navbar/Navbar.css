@@ -3,7 +3,8 @@
   background: white;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  position: sticky; /* or 'fixed' */
+  position: sticky;
+  /* or 'fixed' */
   top: 0;
   z-index: 1000;
 }
@@ -224,6 +225,7 @@
 
 /* Responsive */
 @media (max-width: 768px) {
+
   .header-content,
   .main-navbar {
     flex-direction: column;
@@ -245,6 +247,7 @@
     flex-direction: column;
   }
 }
+
 /* Logout button styling - consistent with other buttons */
 .logout-btn {
   padding: 10px 24px;
@@ -254,7 +257,7 @@
   font-size: 14px;
   transition: all 0.3s ease;
   border: none;
- background: linear-gradient(135deg, #FFB74D, #FFCC80);
+  background: linear-gradient(135deg, #FFB74D, #FFCC80);
   color: white;
   box-shadow: 0 4px 12px rgba(255, 87, 34, 0.4);
   text-transform: uppercase;
@@ -262,7 +265,7 @@
 }
 
 .logout-btn:hover {
-    background: linear-gradient(135deg, #FFA726, #FFB74D);
+  background: linear-gradient(135deg, #FFA726, #FFB74D);
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(230, 74, 25, 0.5);
 }

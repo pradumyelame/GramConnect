@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import './AdminDashboard.css';
+import { useLanguage } from '../../context/LanguageContext';
 
 import {
   FileText,
@@ -21,11 +22,12 @@ const AdminDashboard = () => {
   const [notices, setNotices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { t } = useLanguage();
 
   const fetchApplications = async () => {
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch('https://gramconnect.onrender.com/api/certificates/all', {
+      const res = await fetch('http://localhost:5000/api/certificates/all', {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -38,7 +40,7 @@ const AdminDashboard = () => {
   const fetchGrievances = async () => {
     try {
       const token = localStorage.getItem('token');
-      const res = await fetch('https://gramconnect.onrender.com/api/grievances/counts', {
+      const res = await fetch('http://localhost:5000/api/grievances/counts', {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -53,8 +55,30 @@ const AdminDashboard = () => {
     }
   };
 
-  const fetchSchemes = async () => [];
-  const fetchNotices = async () => [];
+  const fetchSchemes = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch('http://localhost:5000/api/schemes', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      return await res.json() || [];
+    } catch {
+      return [];
+    }
+  };
+
+  const fetchNotices = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch('http://localhost:5000/api/notices', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      return data || [];
+    } catch {
+      return [];
+    }
+  };
 
   const loadAllData = useCallback(async () => {
     setLoading(true);
@@ -95,8 +119,8 @@ const AdminDashboard = () => {
     },
     schemes: {
       total: schemes.length,
-      active: schemes.filter(s => s.status === 'active').length,
-      inactive: schemes.filter(s => s.status === 'inactive').length,
+      active: schemes.length, // simplistic for now
+      inactive: 0,
     },
     community: {
       totalNotices: notices.length,
@@ -116,85 +140,84 @@ const AdminDashboard = () => {
   return (
     <div className="admin-dashboard">
       <div className="dashboard-header">
-        <h1><ShieldCheck size={28} /> Government Admin Dashboard</h1>
-        <p>Manage Certificates, Grievances, Schemes & Notices Efficiently</p>
+        <h1><ShieldCheck size={28} /> {t('adminDash')}</h1>
+        <p>{t('manageEfficiently')}</p>
       </div>
 
       <div className="stats-section">
         <div className="stat-card bg-blue">
           <FileText size={32} className="card-icon" />
           <h2>{stats.applications.total}</h2>
-          <p>Applications</p>
-          <span>{stats.applications.pending} Pending</span>
+          <p>{t('applications')}</p>
+          <span>{stats.applications.pending} {t('pending')}</span>
         </div>
         <div className="stat-card bg-red">
           <AlertCircle size={32} className="card-icon" />
           <h2>{stats.grievances.total}</h2>
-          <p>Grievances</p>
-          <span>{stats.grievances.pending} Pending</span>
+          <p>{t('grievances')}</p>
+          <span>{stats.grievances.pending} {t('pending')}</span>
         </div>
         <div className="stat-card bg-green">
           <ClipboardList size={32} className="card-icon" />
           <h2>{stats.schemes.total}</h2>
-          <p>Schemes</p>
-          <span>{stats.schemes.active} Active</span>
+          <p>{t('schemes')}</p>
+          <span>{stats.schemes.active} {t('active')}</span>
         </div>
         <div className="stat-card bg-purple">
           <Megaphone size={32} className="card-icon" />
           <h2>{stats.community.totalNotices}</h2>
-          <p>Notices</p>
-          <span>{stats.community.meetings} Meetings</span>
+          <p>{t('notices')}</p>
+          <span>{stats.community.meetings} {t('meetings')}</span>
         </div>
       </div>
 
       <div className="management-section">
         <div className="admin-panel">
           <div className="panel-content">
-            <h3><FileText size={20} /> Certificate Applications</h3>
+            <h3><FileText size={20} /> {t('certificates')}</h3>
             <ul>
-              <li><AlertCircle size={16} /> Pending: {stats.applications.pending}</li>
-              <li><CheckCircle2 size={16} /> Approved: {stats.applications.approved}</li>
-              <li><XCircle size={16} /> Rejected: {stats.applications.rejected}</li>
+              <li><AlertCircle size={16} /> {t('pending')}: {stats.applications.pending}</li>
+              <li><CheckCircle2 size={16} /> {t('approved')}: {stats.applications.approved}</li>
+              <li><XCircle size={16} /> {t('rejected')}: {stats.applications.rejected}</li>
             </ul>
           </div>
-          <Link to="/admin/admindocuments" className="admin-button">Manage Applications</Link>
+          <Link to="/admin/admindocuments" className="admin-button">{t('manageApps')}</Link>
         </div>
 
         <div className="admin-panel">
           <div className="panel-content">
-            <h3><AlertCircle size={20} /> Grievance Management</h3>
+            <h3><AlertCircle size={20} /> {t('grievances')}</h3>
             <ul>
-              <li><Users size={16} /> Total: {stats.grievances.total}</li>
-              <li><AlertCircle size={16} /> Pending: {stats.grievances.pending}</li>
-              <li><ClipboardList size={16} /> In Progress: {stats.grievances.inProgress}</li>
-              <li><CheckCircle2 size={16} /> Resolved: {stats.grievances.resolved}</li>
+              <li><Users size={16} /> {t('total')}: {stats.grievances.total}</li>
+              <li><AlertCircle size={16} /> {t('pending')}: {stats.grievances.pending}</li>
+              <li><ClipboardList size={16} /> {t('inProgress')}: {stats.grievances.inProgress}</li>
+              <li><CheckCircle2 size={16} /> {t('resolved')}: {stats.grievances.resolved}</li>
             </ul>
           </div>
-          <Link to="/admin/grievances" className="admin-button">Manage Grievances</Link>
+          <Link to="/admin/AdminGrievances" className="admin-button">{t('manageGriev')}</Link>
         </div>
 
         <div className="admin-panel">
           <div className="panel-content">
-            <h3><ClipboardList size={20} /> Scheme Administration</h3>
+            <h3><ClipboardList size={20} /> {t('schemes')}</h3>
             <ul>
-              <li><Users size={16} /> Total: {stats.schemes.total}</li>
-              <li><CheckCircle2 size={16} /> Active: {stats.schemes.active}</li>
-              <li><XCircle size={16} /> Inactive: {stats.schemes.inactive}</li>
+              <li><Users size={16} /> {t('total')}: {stats.schemes.total}</li>
+              <li><CheckCircle2 size={16} /> {t('active')}: {stats.schemes.active}</li>
             </ul>
           </div>
-          <Link to="/admin/schemes" className="admin-button">Manage Schemes</Link>
+          <Link to="/admin/AdminSchemes" className="admin-button">{t('manageSchemes')}</Link>
         </div>
 
         <div className="admin-panel">
           <div className="panel-content">
-            <h3><Megaphone size={20} /> Community Notices</h3>
+            <h3><Megaphone size={20} /> {t('notices')}</h3>
             <ul>
-              <li><Users size={16} /> Total: {stats.community.totalNotices}</li>
-              <li><CheckCircle2 size={16} /> Active: {stats.community.activeNotices}</li>
-              <li><CalendarCheck size={16} /> Meetings: {stats.community.meetings}</li>
+              <li><Users size={16} /> {t('total')}: {stats.community.totalNotices}</li>
+              <li><CheckCircle2 size={16} /> {t('active')}: {stats.community.activeNotices}</li>
+              <li><CalendarCheck size={16} /> {t('meetings')}: {stats.community.meetings}</li>
             </ul>
           </div>
-          <Link to="/admin/notices" className="admin-button">Manage Notices</Link>
+          <Link to="/admin/AdminCommunity" className="admin-button">{t('manageNotices')}</Link>
         </div>
       </div>
     </div>

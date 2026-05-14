@@ -5,13 +5,17 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import './Services.css';
+import BackButton from '../Common/BackButton';
+import { useLanguage } from '../../context/LanguageContext';
 
 const Services = () => {
+  const { t } = useLanguage();
+  
   const services = [
     {
       icon: FileText,
-      title: "Document Services",
-      description: "Apply for essential certificates and documents online",
+      title: t('docServices'),
+      description: t('docServicesDesc'),
       colorClass: "orange-bg",
       iconColorClass: "orange-icon",
       documents: [
@@ -26,8 +30,8 @@ const Services = () => {
     },
     {
       icon: Award,
-      title: "Government Schemes",
-      description: "Access various central and state government welfare schemes",
+      title: t('govtSchemes'),
+      description: t('schemesDesc'),
       colorClass: "green-bg",
       iconColorClass: "green-icon",
       documents: [
@@ -42,8 +46,8 @@ const Services = () => {
     },
     {
       icon: MessageSquare,
-      title: "Grievance Portal",
-      description: "Submit and track complaints with transparent resolution",
+      title: t('grievPortal'),
+      description: t('grievPortalDesc'),
       colorClass: "blue-bg",
       iconColorClass: "blue-icon",
       documents: [
@@ -58,8 +62,8 @@ const Services = () => {
     },
     {
       icon: Users,
-      title: "Community Services",
-      description: "Participate in village development and community programs",
+      title: t('commServices'),
+      description: t('commServicesDesc'),
       colorClass: "purple-bg",
       iconColorClass: "purple-icon",
       documents: [
@@ -76,19 +80,11 @@ const Services = () => {
 
   return (
     <div className="services-page">
+      <BackButton />
+      
       <header className="header">
-        <h2 className="header-title">Village Services Portal</h2>
+        <h2 className="header-title">{t('services')}</h2>
       </header>
-
-      {/* <section className="hero-section">
-        <div className="hero-container">
-          <h1 className="hero-title">Our Services</h1>
-          <p className="hero-description">
-            Comprehensive digital services designed to make village administration 
-            more efficient and accessible for every citizen
-          </p>
-        </div>
-      </section> */}
 
       <section className="services-section">
         <div className="services-container">
@@ -110,7 +106,7 @@ const Services = () => {
                   <div className="service-documents">
                     <h3 className="section-heading">
                       <CheckCircle className="icon-green" />
-                      Available Services
+                      {t('availableServices') || 'Available Services'}
                     </h3>
                     <ul className="documents-list">
                       {service.documents.map((doc, i) => (
@@ -126,13 +122,13 @@ const Services = () => {
                     <div className="processing-time">
                       <h3 className="section-heading">
                         <Clock className="icon-blue" />
-                        Processing Time
+                        {t('processingTime') || 'Processing Time'}
                       </h3>
                       <p className="processing-text">{service.processingTime}</p>
                     </div>
 
                     <Link to={service.linkTo} className={`service-button ${service.iconColorClass}`}>
-                      Access Service
+                      {t('accessService')}
                       <ArrowRight className="button-icon" />
                     </Link>
                   </div>
@@ -144,7 +140,7 @@ const Services = () => {
       </section>
 
       <footer className="footer">
-        <p>© 2025 Village Services. All rights reserved.</p>
+        <p>© 2025 {t('aboutTitle')}. All rights reserved.</p>
       </footer>
     </div>
   );

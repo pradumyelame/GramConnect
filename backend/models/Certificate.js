@@ -30,6 +30,9 @@ const certificateSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
   },
+  pdfPath: {
+    type: String,
+  },
 }, { timestamps: true });
 
 export default mongoose.model('Certificate', certificateSchema);

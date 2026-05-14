@@ -17,11 +17,18 @@ const app = express();
 
 // ✅ CORS setup for deployed frontend
 app.use(cors({
-  origin: 'https://gram-connect.vercel.app',
+  origin: ['https://gram-connect.vercel.app', 'http://localhost:3000'],
   credentials: true // if you're using cookies or auth headers
 }));
 
 app.use(express.json());
+
+// Serve generated certificate PDFs
+import path from 'path';
+import { fileURLToPath } from 'url';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+app.use('/certificates', express.static(path.join(__dirname, 'public/certificates')));
 
 // Remove i18n if unused
 app.get('/api/welcome', (req, res) => {

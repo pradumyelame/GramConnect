@@ -1,50 +1,25 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Calendar, MapPin, User, Megaphone, AlertTriangle, Info, MessageCircle } from 'lucide-react';
 import './NoticeBoard.css';
+import BackButton from '../Common/BackButton';
+import { useLanguage } from '../../context/LanguageContext';
 
 const NoticeBoard = () => {
-  const notices = [
-    {
-      id: 1,
-      title: 'Village Development Meeting',
-      content: 'Monthly village development meeting scheduled for discussion of new road construction project and water supply improvements.',
-      date: '2024-01-15',
-      author: 'Sarpanch Office',
-      type: 'meeting',
-      priority: 'high',
-      location: 'Village Community Hall'
-    },
-    {
-      id: 2,
-      title: 'PM-KISAN Scheme Registration',
-      content: 'Last date for PM-KISAN scheme registration is approaching. Farmers are requested to complete their applications with required documents.',
-      date: '2024-01-12',
-      author: 'Agriculture Department',
-      type: 'scheme',
-      priority: 'medium',
-      location: 'Grampanchayat Office'
-    },
-    {
-      id: 3,
-      title: 'Water Supply Maintenance',
-      content: 'Water supply will be interrupted tomorrow from 10 AM to 4 PM for pipeline maintenance work in sectors 2 and 3.',
-      date: '2024-01-10',
-      author: 'Public Works Department',
-      type: 'alert',
-      priority: 'high',
-      location: 'Sectors 2 & 3'
-    },
-    {
-      id: 4,
-      title: 'Health Camp Announcement',
-      content: 'Free health checkup camp organized by District Health Department. Blood pressure, diabetes screening, and basic health consultation available.',
-      date: '2024-01-08',
-      author: 'Health Department',
-      type: 'health',
-      priority: 'medium',
-      location: 'Primary Health Center'
-    }
-  ];
+  const { t } = useLanguage();
+  const [notices, setNotices] = useState([]);
+
+  useEffect(() => {
+    const fetchNotices = async () => {
+      try {
+        const response = await fetch('http://localhost:5000/api/community/notices');
+        const data = await response.json();
+        setNotices(data);
+      } catch (error) {
+        console.error('Error fetching notices:', error);
+      }
+    };
+    fetchNotices();
+  }, []);
 
   const getNoticeIcon = (type) => {
     switch (type) {
@@ -66,22 +41,18 @@ const NoticeBoard = () => {
   };
 
   return (
-    <div className="noticeboard-container">
-      {/* Header would go here */}
+    <div className="noticeboard-page">
+      <BackButton />
       
       <main className="noticeboard-main">
         <div className="noticeboard-header">
-          <h1 className="noticeboard-title">
-            Notice Board
-          </h1>
-          <p className="noticeboard-subtitle">
-            Stay updated with latest announcements and important information
-          </p>
+          <h1 className="noticeboard-title">{t('noticeBoard')}</h1>
+          <p className="noticeboard-subtitle">{t('stayUpdated') || 'Stay updated with latest announcements and important information'}</p>
         </div>
 
         <div className="notices-grid">
           {notices.map((notice) => (
-            <div key={notice.id} className="notice-card">
+            <div key={notice._id} className="notice-card">
               <div className="notice-card-header">
                 <div className="notice-header-content">
                   <div className="notice-icon-section">
@@ -93,33 +64,30 @@ const NoticeBoard = () => {
                       <div className="notice-meta">
                         <div className="notice-meta-item">
                           <Calendar className="meta-icon" />
-                          {new Date(notice.date).toLocaleDateString()}
+                          {new Date(notice.createdAt).toLocaleDateString()}
                         </div>
                         <div className="notice-meta-item">
                           <User className="meta-icon" />
-                          {notice.author}
+                          {notice.author || 'Admin'}
                         </div>
-                        <div className="notice-meta-item">
-                          <MapPin className="meta-icon" />
-                          {notice.location}
-                        </div>
+                        {notice.location && (
+                          <div className="notice-meta-item">
+                            <MapPin className="meta-icon" />
+                            {notice.location}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
                   <div className="notice-actions">
                     <span className={`priority-badge ${getPriorityColor(notice.priority)}`}>
-                      {notice.priority.toUpperCase()}
+                      {(notice.priority || 'medium').toUpperCase()}
                     </span>
-                    <button className="whatsapp-share">
-                      <MessageCircle className="share-icon" />
-                    </button>
                   </div>
                 </div>
               </div>
               <div className="notice-card-content">
-                <p className="notice-content">
-                  {notice.content}
-                </p>
+                <p className="notice-content">{notice.content}</p>
               </div>
             </div>
           ))}
@@ -127,30 +95,23 @@ const NoticeBoard = () => {
 
         {/* Quick Actions */}
         <div className="quick-actions">
-          <h3 className="quick-actions-title">Stay Connected</h3>
+          <h3 className="quick-actions-title">{t('stayConnected') || 'Stay Connected'}</h3>
           <div className="quick-actions-grid">
             <div className="quick-action-item">
               <Megaphone className="quick-action-icon emergency" />
-              <h4 className="quick-action-title">Emergency Alerts</h4>
-              <p className="quick-action-description">Get instant notifications for urgent announcements</p>
+              <h4 className="quick-action-title">{t('emergencyAlerts') || 'Emergency Alerts'}</h4>
+              <p className="quick-action-description">{t('emergencyAlertsDesc') || 'Get instant notifications for urgent announcements'}</p>
             </div>
             <div className="quick-action-item">
               <MessageCircle className="quick-action-icon whatsapp" />
-              <h4 className="quick-action-title">WhatsApp Updates</h4>
-              <p className="quick-action-description">Share important notices with your community</p>
-            </div>
-            <div className="quick-action-item">
-              <Calendar className="quick-action-icon calendar" />
-              <h4 className="quick-action-title">Event Calendar</h4>
-              <p className="quick-action-description">Never miss important village events and meetings</p>
+              <h4 className="quick-action-title">{t('whatsappUpdates') || 'WhatsApp Updates'}</h4>
+              <p className="quick-action-description">{t('whatsappUpdatesDesc') || 'Share important notices with your community'}</p>
             </div>
           </div>
         </div>
       </main>
-
-      {/* Footer would go here */}
     </div>
   );
 };
 
-export default NoticeBoard;
+export default NoticeBoard;

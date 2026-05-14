@@ -2,9 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { CheckCircle, Clock, AlertCircle, Eye, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import './DocumentStatus.css';
+import BackButton from '../Common/BackButton';
+import { useLanguage } from '../../context/LanguageContext';
 
 const DocumentStatus = () => {
   const [applications, setApplications] = useState([]);
+  const { t } = useLanguage();
 
   useEffect(() => {
     const fetchApplications = async () => {
@@ -12,7 +15,7 @@ const DocumentStatus = () => {
       if (!token) return;
 
       try {
-        const response = await fetch('https://gramconnect.onrender.com/api/certificates/my', {
+        const response = await fetch('http://localhost:5000/api/certificates/my', {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -55,24 +58,24 @@ const DocumentStatus = () => {
   const getStatusBadge = (status) => {
     switch (status) {
       case 'approved':
-        return <span className="badge green">Approved</span>;
+        return <span className="badge green">{t('approved') || 'Approved'}</span>;
       case 'pending':
-        return <span className="badge yellow">Pending Review</span>;
+        return <span className="badge yellow">{t('pending') || 'Pending Review'}</span>;
       case 'rejected':
-        return <span className="badge red">Rejected</span>;
+        return <span className="badge red">{t('rejected') || 'Rejected'}</span>;
       default:
-        return <span className="badge gray">Unknown</span>;
+        return <span className="badge gray">{t('unknown') || 'Unknown'}</span>;
     }
   };
 
   return (
-    <div className="document-status-wrapper">
+    <div className="document-status-page-wrapper">
+      <BackButton />
+      
       <section className="hero">
         <div className="hero-content">
-          <h1 className="hero-title">Application Status</h1>
-          <p className="hero-description">
-            Track the progress of your document applications
-          </p>
+          <h1 className="hero-title">{t('checkStatus') || 'Application Status'}</h1>
+          <p className="hero-description">{t('trackAppDesc') || 'Track the progress of your document applications'}</p>
         </div>
       </section>
 
@@ -81,10 +84,10 @@ const DocumentStatus = () => {
           {applications.length === 0 ? (
             <div className="empty-card">
               <AlertCircle className="empty-icon" />
-              <h3>No Applications Found</h3>
-              <p>You haven't submitted any document applications yet.</p>
+              <h3>{t('noAppsFound') || 'No Applications Found'}</h3>
+              <p>{t('noAppsDesc') || "You haven't submitted any document applications yet."}</p>
               <Link to="/documents">
-                <button className="apply-button">Apply for Documents</button>
+                <button className="apply-button">{t('applyNow') || 'Apply for Documents'}</button>
               </Link>
             </div>
           ) : (
@@ -97,7 +100,7 @@ const DocumentStatus = () => {
                         {getStatusIcon(application.status)}
                         {application.documentType}
                       </h2>
-                      <p className="card-description">Application ID: {application.id}</p>
+                      <p className="card-description">{t('appId') || 'Application ID'}: {application.id}</p>
                     </div>
                     {getStatusBadge(application.status)}
                   </div>
@@ -105,21 +108,21 @@ const DocumentStatus = () => {
                   <div className="card-content">
                     <div className="info-grid">
                       <div>
-                        <p className="label">Applicant Name</p>
+                        <p className="label">{t('applicantName') || 'Applicant Name'}</p>
                         <p className="value">{application.applicantName}</p>
                       </div>
                       <div>
-                        <p className="label">Submitted Date</p>
+                        <p className="label">{t('submittedDate') || 'Submitted Date'}</p>
                         <p className="value">{application.submittedDate}</p>
                       </div>
                       <div>
-                        <p className="label">Status</p>
+                        <p className="label">{t('status') || 'Status'}</p>
                         <p className="value capitalize">{application.status}</p>
                       </div>
                       <div>
-                        <p className="label">Expected Completion</p>
+                        <p className="label">{t('expectedComp') || 'Expected Completion'}</p>
                         <p className="value">
-                          {application.status === 'approved' ? 'Completed' : '5-7 days'}
+                          {application.status === 'approved' ? (t('completed') || 'Completed') : '5-7 days'}
                         </p>
                       </div>
                     </div>
@@ -127,12 +130,12 @@ const DocumentStatus = () => {
                     <div className="action-buttons">
                       <button className="btn-outline">
                         <Eye className="btn-icon" />
-                        View Details
+                        {t('viewDetails') || 'View Details'}
                       </button>
                       {application.status === 'approved' && (
                         <button className="btn-download">
                           <Download className="btn-icon" />
-                          Download Certificate
+                          {t('downloadCert') || 'Download Certificate'}
                         </button>
                       )}
                     </div>

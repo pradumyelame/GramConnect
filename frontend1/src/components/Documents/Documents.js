@@ -2,12 +2,17 @@ import React from 'react';
 import { FileText, Clock, CheckCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import '../Documents/Documents.css';
+import BackButton from '../Common/BackButton';
+import { useLanguage } from '../../context/LanguageContext';
+
 const Documents = () => {
+  const { t } = useLanguage();
+  
   const documents = [
     {
       id: 'birth-certificate',
-      name: 'Birth Certificate',
-      description: 'Official document proving birth details',
+      name: t('birthCert') || 'Birth Certificate',
+      description: t('birthCertDesc') || 'Official document proving birth details',
       requiredDocs: ['Hospital Records', 'Parent ID Proof', 'Address Proof'],
       processingTime: '3-5 working days',
       fees: '₹50',
@@ -15,8 +20,8 @@ const Documents = () => {
     },
     {
       id: 'death-certificate',
-      name: 'Death Certificate',
-      description: 'Official document certifying death',
+      name: t('deathCert') || 'Death Certificate',
+      description: t('deathCertDesc') || 'Official document certifying death',
       requiredDocs: ['Medical Certificate', 'ID Proof of Deceased', 'Applicant ID Proof'],
       processingTime: '2-3 working days',
       fees: '₹50',
@@ -24,28 +29,10 @@ const Documents = () => {
     },
     {
       id: 'income-certificate',
-      name: 'Income Certificate',
-      description: 'Certificate showing annual income details',
+      name: t('incomeCert') || 'Income Certificate',
+      description: t('incomeCertDesc') || 'Certificate showing annual income details',
       requiredDocs: ['Salary Certificate', 'Bank Statements', 'Income Tax Returns'],
       processingTime: '5-7 working days',
-      fees: '₹30',
-      icon: FileText
-    },
-    {
-      id: 'caste-certificate',
-      name: 'Caste Certificate',
-      description: 'Official caste verification document',
-      requiredDocs: ['Community Certificate', 'ID Proof', 'Address Proof'],
-      processingTime: '7-10 working days',
-      fees: '₹30',
-      icon: FileText
-    },
-    {
-      id: 'residence-certificate',
-      name: 'Residence Certificate',
-      description: 'Proof of residence in the village',
-      requiredDocs: ['Ration Card', 'Voter ID', 'Utility Bills'],
-      processingTime: '3-5 working days',
       fees: '₹30',
       icon: FileText
     }
@@ -53,15 +40,12 @@ const Documents = () => {
 
   return (
     <div className="documents-page">
-      {/* Header placeholder */}
-     
-
+      <BackButton />
+      
       <section className="documents-hero">
         <div className="container text-center">
-          <h1 className="documents-title">Document Services</h1>
-          <p className="documents-description">
-            Apply for essential certificates and documents online with easy tracking
-          </p>
+          <h1 className="documents-title">{t('docServices')}</h1>
+          <p className="documents-description">{t('docServicesDesc')}</p>
         </div>
       </section>
 
@@ -79,7 +63,7 @@ const Documents = () => {
                   <p className="document-card-description">{doc.description}</p>
 
                   <div className="required-docs-section">
-                    <h4>Required Documents:</h4>
+                    <h4>{t('reqDocs') || 'Required Documents'}:</h4>
                     <ul className="required-docs-list">
                       {doc.requiredDocs.map((reqDoc, idx) => (
                         <li key={idx} className="required-doc-item">
@@ -99,7 +83,7 @@ const Documents = () => {
                   </div>
 
                   <Link to={`/documents/apply/${doc.id}`}>
-                    <button className="service-button">Apply Now</button>
+                    <button className="service-button">{t('applyNow') || 'Apply Now'}</button>
                   </Link>
                 </div>
               );
@@ -108,14 +92,13 @@ const Documents = () => {
 
           <div className="status-check-btn-wrapper">
             <Link to="/documents/documentstatus">
-              <button className="status-check-button">Check Application Status</button>
+              <button className="status-check-button">{t('checkStatus') || 'Check Application Status'}</button>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Footer placeholder */}
-      <footer className="footer-placeholder">Footer</footer>
+      <footer className="footer-placeholder">© 2025 {t('aboutTitle')}.</footer>
     </div>
   );
 };

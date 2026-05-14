@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { LanguageProvider } from './context/LanguageContext';
 
 import Navbar from './components/Navbar/Navbar';
 import Home from './components/Home/Home';
@@ -22,32 +23,34 @@ import ContactPage from './components/Contact/ContactPage';
 
 function App() {
   return (
-    <Router>
-      <Navbar />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-         <Route path="/register" element={<Register />} />
+    <LanguageProvider>
+      <Router>
+        <Navbar />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+           <Route path="/register" element={<Register />} />
 
-         <Route path='/admin/admindashboard' element={<AdminDashboard/>} />
-         <Route path="/admin/admindocuments" element={<AdminDocuments />} />
-         <Route path="/admin/AdminGrievances" element={<AdminGrievances />} />
-         <Route path="/admin/AdminCommunity" element={<AdminCommunity />} />
-         <Route path="/admin/AdminSchemes" element={<AdminSchemes />} />
-         
-        <Route path="/services" element={<Services />} />
-         <Route path="/documents" element={<Documents />} />
-         <Route path="/documents/documentstatus" element={<DocumentStatus />} />
-         <Route path="/documents/apply/:documentId" element={<DocumentApplication />} />
+           <Route path='/admin/admindashboard' element={<AdminDashboard/>} />
+           <Route path="/admin/admindocuments" element={<AdminDocuments />} />
+           <Route path="/admin/AdminGrievances" element={<AdminGrievances />} />
+           <Route path="/admin/AdminCommunity" element={<AdminCommunity />} />
+           <Route path="/admin/AdminSchemes" element={<AdminSchemes />} />
+           
+          <Route path="/services" element={<Services />} />
+           <Route path="/documents" element={<Documents />} />
+           <Route path="/documents/documentstatus" element={<DocumentStatus />} />
+           <Route path="/documents/apply/:documentId" element={<DocumentApplication />} />
 
-        <Route path='/grievances' element={<Grievances/>} />
-        <Route path="/schemes" element={<Schemes />} />
-        <Route path="/notice-board" element={<NoticeBoard/>} />
-        <Route path="/contact" element={<ContactPage/>} />
-        
-        {/* Add more routes as needed */}
-      </Routes>
-    </Router>
+          <Route path='/grievances' element={<Grievances/>} />
+          <Route path="/schemes" element={<Schemes />} />
+          <Route path="/notice-board" element={<NoticeBoard/>} />
+          <Route path="/contact" element={<ContactPage/>} />
+          
+          {/* Add more routes as needed */}
+        </Routes>
+      </Router>
+    </LanguageProvider>
   );
 }
 

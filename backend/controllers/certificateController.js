@@ -1,4 +1,5 @@
 import Certificate from '../models/Certificate.js';
+import generatePDF from '../utils/generatePDF.js';
 
 // User applies for a certificate
 export const applyCertificate = async (req, res) => {
@@ -54,7 +55,21 @@ export const approveCertificate = async (req, res) => {
     cert.reviewComments = req.body.reviewComments || 'Approved';
     await cert.save();
 
-    res.status(200).json({ message: 'Certificate approved successfully' });
+    // Generate PDF and store path
+    try {
+      const pdfPath = await generatePDF({
+        _id: cert._id,
+        formattedType: cert.certificateType,
+        details: cert.details || {},
+      });
+      cert.pdfPath = pdfPath;
+      await cert.save();
+    } catch (pdfErr) {
+      // Keep approval but inform PDF failure
+      return res.status(200).json({ message: 'Certificate approved, but PDF generation failed', error: pdfErr.message });
+    }
+
+    res.status(200).json({ message: 'Certificate approved successfully', pdfPath: cert.pdfPath });
   } catch (err) {
     res.status(500).json({ message: 'Failed to approve certificate', error: err.message });
   }

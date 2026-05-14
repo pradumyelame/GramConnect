@@ -15,7 +15,7 @@ router.post('/', submitGrievance);
 router.get('/user', getGrievancesByPhone);  // query: ?phone=
 
 // === ADMIN ROUTES ===
-router.get('/admin', getAllGrievances);
-router.put('/admin/:id', updateGrievanceStatus);
+router.get('/admin', authMiddleware, isAdmin, getAllGrievances);
+router.put('/admin/:id', authMiddleware, isAdmin, updateGrievanceStatus);
 router.get('/counts', authMiddleware, isAdmin, getGrievanceCounts);
 export default router;
